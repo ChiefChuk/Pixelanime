@@ -32,7 +32,7 @@
     }
     .app {
       width: 100%;
-      max-width: 920px;
+      max-width: 940px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -48,7 +48,7 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .brand { font-weight: 800; letter-spacing: 0.4px; font-size: 1rem; }
+    .brand { font-weight: 800; letter-spacing: 0.4px; font-size: 1rem; color: #ffd166; text-shadow: 0 0 8px rgba(255,209,102,.35); }
     .stats { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.85rem; }
     .pill {
       background: var(--panel-2);
@@ -57,7 +57,7 @@
       padding: 4px 10px;
       font-weight: 600;
     }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions, .modes { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     button {
       background: var(--panel-2);
       color: var(--text);
@@ -69,9 +69,12 @@
       cursor: pointer;
     }
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); border-color: #9b82ff; }
     button.gold { background: #3b2f12; border-color: var(--gold); color: var(--gold); }
     button.danger { background: #3a1522; border-color: var(--danger); color: #ff9ab2; }
+    button.mode-btn.active { background: #2ec4b6; border-color: #7ef4e8; color: #09131a; }
+    button.mode-btn.boss.active { background: #ef476f; border-color: #ff9ab2; color: #fff; }
     .stage-wrap {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -86,8 +89,9 @@
       height: auto;
       aspect-ratio: 16 / 7;
       border-radius: 10px;
-      background: #090c16;
+      background: #060714;
       image-rendering: pixelated;
+      image-rendering: crisp-edges;
       display: block;
     }
     .hud-row {
@@ -99,13 +103,107 @@
       font-size: 0.85rem;
       color: var(--muted);
     }
+    .gacha-card {
+      background: linear-gradient(135deg, #1b1636 0%, #151b2e 55%, #241738 100%);
+      border: 1px solid #59469e;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gacha-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .gacha-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--gold);
+    }
+    .rates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .pity-bar-wrap {
+      background: #0b0e1c;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .pity-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7c5cff, #ffd166, #ff6b9d);
+      transition: width 0.25s ease;
+    }
+    .gacha-pool {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 6px;
+    }
+    .pool-chip {
+      background: rgba(12, 15, 26, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .gacha-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+      gap: 8px;
+      min-height: 54px;
+    }
+    .pull-card {
+      background: #0d1224;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+    }
+    .pull-card.R { border-color: #94a3b8; }
+    .pull-card.SR { border-color: #7cc6fe; }
+    .pull-card.SSR { border-color: #ffd166; box-shadow: 0 0 10px rgba(255,209,102,.2); }
+    .pull-card.UR { border-color: #ff6b9d; box-shadow: 0 0 12px rgba(255,107,157,.32); }
+    .badge-new {
+      align-self: flex-start;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #2ec4b6;
+      color: #061318;
+    }
+    .badge-dupe {
+      align-self: flex-start;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #2b3554;
+      color: #cbd5e1;
+    }
     .grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 10px;
     }
     @media (min-width: 720px) {
-      .grid { grid-template-columns: 1.1fr 0.9fr; }
+      .grid { grid-template-columns: 1.15fr 0.85fr; }
     }
     .card {
       background: var(--panel);
@@ -134,6 +232,7 @@
     }
     .hero-box.in-squad { border-color: var(--ok); }
     .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .series-tag { font-size: 0.7rem; color: #9fb0d8; }
     .rarity-SR { color: #7cc6fe; }
     .rarity-SSR { color: #ffd166; }
     .rarity-UR { color: #ff6b9d; }
@@ -141,7 +240,7 @@
     .log {
       font-size: 0.8rem;
       color: var(--muted);
-      max-height: 140px;
+      max-height: 150px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -152,7 +251,7 @@
 <body>
   <div class="app">
     <div class="topbar">
-      <div class="brand">ANIME PIXEL LEGENDS</div>
+      <div class="brand">✦ ANIME PIXEL LEGENDS</div>
       <div class="stats">
         <span class="pill" id="ui-wave">Ola 1</span>
         <span class="pill" id="ui-gold">Oro: 0</span>
@@ -160,23 +259,60 @@
         <span class="pill" id="ui-pity">Pity: 0/20</span>
       </div>
       <div class="actions">
-        <button class="gold" id="btn-pull-1">Tirar x1 (100)</button>
-        <button class="primary" id="btn-pull-10">Tirar x10 (900)</button>
         <button class="danger" id="btn-reset">Reset</button>
       </div>
     </div>
 
     <div class="stage-wrap">
+      <div class="modes">
+        <button class="mode-btn active" id="mode-infinite">∞ Modo Infinito</button>
+        <button class="mode-btn boss" id="mode-boss">☠ Modo Bosses</button>
+        <span class="pill" id="ui-record">Récord Infinito: Ola 1</span>
+      </div>
       <canvas id="game" width="640" height="280"></canvas>
       <div class="hud-row">
-        <span id="ui-status">Auto-batalla activa</span>
+        <span id="ui-status">Modo Infinito activo · Sector Astral</span>
         <span id="ui-squad-count">Escuadrón: 0/4</span>
       </div>
     </div>
 
+    <!-- APARTADO DEDICADO DE GACHA -->
+    <section class="gacha-card" id="gacha-section">
+      <div class="gacha-header">
+        <div>
+          <h2>✦ Portal Gacha · Multiverso Anime</h2>
+          <div class="rates">
+            <span class="rarity-UR">UR 4%</span>
+            <span class="rarity-SSR">SSR 10%</span>
+            <span class="rarity-SR">SR 26%</span>
+            <span class="rarity-R">R 60%</span>
+            <span>· Pity SSR/UR garantizado a los 20 tiros</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="gold" id="btn-pull-1">Tirar x1 (100)</button>
+          <button class="primary" id="btn-pull-10">Tirar x10 (900)</button>
+        </div>
+      </div>
+
+      <div class="pity-bar-wrap" title="Progreso de Pity">
+        <div class="pity-bar" id="ui-pity-bar"></div>
+      </div>
+
+      <div class="gacha-pool" id="ui-gacha-pool"></div>
+
+      <div>
+        <div class="hud-row" style="margin-bottom:6px;">
+          <strong style="color:#f3f6ff;">Última invocación</strong>
+          <span id="ui-pull-summary">Sin tiros recientes</span>
+        </div>
+        <div class="gacha-results" id="ui-gacha-results"></div>
+      </div>
+    </section>
+
     <div class="grid">
       <div class="card">
-        <h3>Roster y Despertar (toca para asignar/quitar del escuadrón de 4)</h3>
+        <h3>Roster y Despertar (escuadrón máx. 4)</h3>
         <div class="roster" id="ui-roster"></div>
       </div>
       <div class="card">
@@ -190,32 +326,135 @@
     (() => {
       const SAVE_KEY = "apl_save_v2";
       const POOL = [
-        { id: "kuro", name: "Kuro Blade", rarity: "R", atk: 24, hp: 140, color: "#60a5fa" },
-        { id: "mika", name: "Mika Archer", rarity: "R", atk: 28, hp: 115, color: "#34d399" },
-        { id: "rei", name: "Rei Flame", rarity: "SR", atk: 42, hp: 165, color: "#fb923c" },
-        { id: "sora", name: "Sora Frost", rarity: "SR", atk: 46, hp: 155, color: "#38bdf8" },
-        { id: "vortex", name: "Vortex Ronin", rarity: "SSR", atk: 74, hp: 230, color: "#facc15" },
-        { id: "eclipse", name: "Eclipse Sovereign", rarity: "UR", atk: 118, hp: 320, color: "#f472b6" }
+        { id: "luffy", name: "Capitán Goma", series: "One Piece", rarity: "R", atk: 26, hp: 150, color: "#ef4444", hair: "#0f172a", eye: "#111827", weapon: "straw", cape: "#dc2626" },
+        { id: "naruto", name: "Ninja Zorro", series: "Naruto", rarity: "R", atk: 29, hp: 130, color: "#f97316", hair: "#fde047", eye: "#38bdf8", weapon: "rasen", cape: "#ea580c" },
+        { id: "ichigo", name: "Segador Alma", series: "Bleach", rarity: "SR", atk: 46, hp: 170, color: "#111827", hair: "#fb923c", eye: "#f59e0b", weapon: "bankai", cape: "#1e293b" },
+        { id: "asta", name: "Antimagia", series: "Black Clover", rarity: "SR", atk: 48, hp: 185, color: "#1f2937", hair: "#e2e8f0", eye: "#10b981", weapon: "demonblade", cape: "#090d16" },
+        { id: "goku", name: "Guerrero SSJ", series: "Dragon Ball", rarity: "SSR", atk: 82, hp: 245, color: "#f97316", hair: "#facc15", eye: "#22d3ee", weapon: "kame", cape: "#2563eb" },
+        { id: "zoro", name: "Rey Pirata", series: "One Piece / UR", rarity: "UR", atk: 126, hp: 330, color: "#065f46", hair: "#34d399", eye: "#f43f5e", weapon: "santoryu", cape: "#be185d" }
+      ];
+
+      const BOSSES = [
+        { name: "Emperador Galáctico", hair: "#a855f7", body: "#f8fafc", accent: "#d946ef" },
+        { name: "Almirante de Magma", hair: "#1e293b", body: "#b91c1c", accent: "#f97316" },
+        { name: "Señor de las Sombras", hair: "#0f172a", body: "#312e81", accent: "#f43f5e" },
+        { name: "Rey Demonio Astral", hair: "#ef4444", body: "#450a0a", accent: "#facc15" }
       ];
 
       const spriteCache = new Map();
-      function getSprite(heroDef, isEnemy = false) {
-        const key = `${heroDef.id}_${isEnemy ? "e" : "p"}`;
+      function getSprite(heroDef, isEnemy = false, isBoss = false) {
+        const key = `${heroDef.id}_${isEnemy ? (isBoss ? "b" : "e") : "p"}`;
         if (spriteCache.has(key)) return spriteCache.get(key);
+
         const c = document.createElement("canvas");
-        c.width = 16;
-        c.height = 16;
+        c.width = 24;
+        c.height = 24;
         const g = c.getContext("2d");
-        const body = isEnemy ? "#ef476f" : heroDef.color;
-        g.fillStyle = "#111626";
-        g.fillRect(4, 1, 8, 4);
-        g.fillStyle = "#ffe0bd";
-        g.fillRect(5, 4, 6, 4);
-        g.fillStyle = body;
-        g.fillRect(4, 8, 8, 5);
-        g.fillStyle = "#2b3554";
-        g.fillRect(5, 13, 2, 3);
-        g.fillRect(9, 13, 2, 3);
+
+        if (isEnemy) {
+          if (isBoss) {
+            g.fillStyle = heroDef.accent || "#facc15";
+            g.fillRect(4, 2, 3, 5);
+            g.fillRect(17, 2, 3, 5);
+            g.fillStyle = heroDef.hair || "#4c0519";
+            g.fillRect(5, 5, 14, 5);
+            g.fillStyle = heroDef.body || "#be123c";
+            g.fillRect(4, 9, 16, 11);
+            g.fillStyle = "#fef08a";
+            g.fillRect(7, 11, 3, 2);
+            g.fillRect(14, 11, 3, 2);
+            g.fillStyle = "#090c16";
+            g.fillRect(8, 11, 1, 2);
+            g.fillRect(15, 11, 1, 2);
+            g.fillStyle = heroDef.accent || "#f43f5e";
+            g.fillRect(3, 18, 18, 3);
+          } else {
+            g.fillStyle = "#4c0519";
+            g.fillRect(6, 6, 12, 2);
+            g.fillStyle = "#be123c";
+            g.fillRect(5, 8, 14, 10);
+            g.fillStyle = "#fb7185";
+            g.fillRect(7, 9, 10, 4);
+            g.fillStyle = "#fde047";
+            g.fillRect(6, 3, 2, 4);
+            g.fillRect(16, 3, 2, 4);
+            g.fillStyle = "#fef08a";
+            g.fillRect(8, 12, 3, 2);
+            g.fillRect(13, 12, 3, 2);
+            g.fillStyle = "#881337";
+            g.fillRect(6, 18, 12, 2);
+          }
+        } else {
+          g.fillStyle = heroDef.cape;
+          g.fillRect(5, 11, 4, 9);
+          g.fillRect(4, 14, 2, 6);
+
+          if (heroDef.weapon === "straw") {
+            g.fillStyle = "#facc15";
+            g.fillRect(5, 3, 14, 3);
+            g.fillRect(7, 1, 10, 2);
+            g.fillStyle = "#dc2626";
+            g.fillRect(7, 4, 10, 1);
+          } else {
+            g.fillStyle = heroDef.hair;
+            g.fillRect(6, 3, 11, 6);
+            g.fillRect(5, 5, 2, 4);
+            g.fillRect(16, 4, 2, 3);
+            g.fillRect(8, 1, 2, 3);
+            g.fillRect(12, 1, 2, 3);
+          }
+
+          g.fillStyle = "#ffe0bd";
+          g.fillRect(8, 7, 8, 5);
+          g.fillStyle = heroDef.hair;
+          g.fillRect(7, 6, 10, 2);
+          g.fillStyle = heroDef.eye;
+          g.fillRect(9, 9, 2, 2);
+          g.fillRect(13, 9, 2, 2);
+          g.fillStyle = "#ffffff";
+          g.fillRect(9, 9, 1, 1);
+          g.fillRect(13, 9, 1, 1);
+
+          g.fillStyle = heroDef.color;
+          g.fillRect(8, 12, 8, 6);
+          g.fillStyle = "#0f172a";
+          g.fillRect(8, 15, 8, 1);
+          g.fillStyle = "#ffd166";
+          g.fillRect(11, 15, 2, 1);
+
+          g.fillStyle = "#1e293b";
+          g.fillRect(8, 18, 3, 4);
+          g.fillRect(13, 18, 3, 4);
+
+          if (heroDef.weapon === "kame") {
+            g.fillStyle = "#38bdf8";
+            g.fillRect(17, 10, 5, 5);
+            g.fillStyle = "#ffffff";
+            g.fillRect(18, 11, 3, 3);
+          } else if (heroDef.weapon === "rasen") {
+            g.fillStyle = "#38bdf8";
+            g.fillRect(17, 11, 4, 4);
+            g.fillStyle = "#e0f2fe";
+            g.fillRect(18, 12, 2, 2);
+          } else if (heroDef.weapon === "bankai") {
+            g.fillStyle = "#0f172a";
+            g.fillRect(17, 2, 2, 14);
+            g.fillStyle = "#f43f5e";
+            g.fillRect(18, 3, 1, 12);
+          } else if (heroDef.weapon === "demonblade") {
+            g.fillStyle = "#090d16";
+            g.fillRect(17, 2, 4, 14);
+            g.fillStyle = "#ef4444";
+            g.fillRect(18, 4, 1, 10);
+          } else if (heroDef.weapon === "santoryu") {
+            g.fillStyle = "#e2e8f0";
+            g.fillRect(17, 3, 2, 12);
+            g.fillRect(19, 6, 2, 10);
+            g.fillStyle = "#34d399";
+            g.fillRect(18, 3, 1, 10);
+          }
+        }
+
         spriteCache.set(key, c);
         return c;
       }
@@ -223,15 +462,19 @@
       function defaultState() {
         return {
           wave: 1,
-          gold: 120,
-          gems: 600,
+          bossWave: 1,
+          bestWave: 1,
+          gold: 150,
+          gems: 900,
           pity: 0,
-          squad: ["kuro", "mika"],
+          mode: "infinite",
+          squad: ["luffy", "naruto"],
           heroes: {
-            kuro: { count: 1, stars: 1 },
-            mika: { count: 1, stars: 1 }
+            luffy: { count: 1, stars: 1 },
+            naruto: { count: 1, stars: 1 }
           },
-          logs: ["¡Bienvenido a Anime Pixel Legends!"]
+          lastPulls: [],
+          logs: ["¡Elige Modo Infinito o Modo Bosses y prueba el Portal Gacha!"]
         };
       }
 
@@ -243,11 +486,15 @@
           const base = defaultState();
           return {
             wave: Number.isFinite(parsed.wave) && parsed.wave > 0 ? Math.floor(parsed.wave) : 1,
-            gold: Number.isFinite(parsed.gold) && parsed.gold >= 0 ? Math.floor(parsed.gold) : 120,
-            gems: Number.isFinite(parsed.gems) && parsed.gems >= 0 ? Math.floor(parsed.gems) : 600,
+            bossWave: Number.isFinite(parsed.bossWave) && parsed.bossWave > 0 ? Math.floor(parsed.bossWave) : 1,
+            bestWave: Number.isFinite(parsed.bestWave) && parsed.bestWave > 0 ? Math.floor(parsed.bestWave) : 1,
+            gold: Number.isFinite(parsed.gold) && parsed.gold >= 0 ? Math.floor(parsed.gold) : 150,
+            gems: Number.isFinite(parsed.gems) && parsed.gems >= 0 ? Math.floor(parsed.gems) : 900,
             pity: Number.isFinite(parsed.pity) ? Math.max(0, Math.min(20, Math.floor(parsed.pity))) : 0,
-            squad: Array.isArray(parsed.squad) ? parsed.squad.slice(0, 4) : ["kuro"],
+            mode: parsed.mode === "boss" ? "boss" : "infinite",
+            squad: Array.isArray(parsed.squad) ? parsed.squad.filter(id => POOL.some(p => p.id === id)).slice(0, 4) : ["luffy", "naruto"],
             heroes: parsed.heroes && typeof parsed.heroes === "object" ? parsed.heroes : base.heroes,
+            lastPulls: Array.isArray(parsed.lastPulls) ? parsed.lastPulls.slice(0, 10) : [],
             logs: Array.isArray(parsed.logs) ? parsed.logs.slice(-25) : base.logs
           };
         } catch {
@@ -256,10 +503,13 @@
       }
 
       let state = loadState();
+      if (!state.squad.length) {
+        state.heroes.luffy = state.heroes.luffy || { count: 1, stars: 1 };
+        state.squad = ["luffy"];
+      }
+
       function saveState() {
-        try {
-          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-        } catch {}
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
       }
 
       function addLog(msg) {
@@ -290,33 +540,38 @@
           state.pity = 0;
         } else {
           const r = Math.random();
-          if (r < 0.03) pick = POOL.find(p => p.id === "eclipse");
-          else if (r < 0.12) pick = POOL.find(p => p.id === "vortex");
-          else if (r < 0.35) pick = POOL[Math.random() < 0.5 ? 2 : 3];
+          if (r < 0.04) pick = POOL.find(p => p.id === "zoro");
+          else if (r < 0.14) pick = POOL.find(p => p.id === "goku");
+          else if (r < 0.40) pick = POOL[Math.random() < 0.5 ? 2 : 3];
           else pick = POOL[Math.random() < 0.5 ? 0 : 1];
           if (pick.rarity === "SSR" || pick.rarity === "UR") state.pity = 0;
         }
 
-        if (!state.heroes[pick.id]) {
+        const isNew = !state.heroes[pick.id];
+        if (isNew) {
           state.heroes[pick.id] = { count: 1, stars: 1 };
           if (state.squad.length < 4) state.squad.push(pick.id);
-          addLog(`¡Nuevo héroe ${pick.name} (${pick.rarity})!`);
+          addLog(`¡Nuevo: ${pick.name} (${pick.series}) [${pick.rarity}]!`);
         } else {
           state.heroes[pick.id].count += 1;
           addLog(`Duplicado de ${pick.name} (${pick.rarity}).`);
         }
+        return { id: pick.id, name: pick.name, series: pick.series, rarity: pick.rarity, isNew };
       }
 
       function pull(times) {
         const cost = times === 10 ? 900 : 100;
         if (state.gems < cost) {
-          addLog("No tienes suficientes gemas.");
+          addLog("No tienes suficientes gemas para invocar.");
           return;
         }
         state.gems -= cost;
-        for (let i = 0; i < times; i++) rollOne();
+        const batch = [];
+        for (let i = 0; i < times; i++) batch.push(rollOne());
+        state.lastPulls = batch;
         saveState();
         renderUI();
+        spawnWave();
       }
 
       function awaken(id) {
@@ -324,7 +579,8 @@
         if (!info || info.count < 2 || info.stars >= 5) return;
         info.count -= 2;
         info.stars += 1;
-        addLog(`¡${id.toUpperCase()} despertó a ★${info.stars}!`);
+        const def = POOL.find(p => p.id === id);
+        addLog(`¡${def ? def.name : id} despertó a ★${info.stars}!`);
         saveState();
         renderUI();
       }
@@ -332,170 +588,4 @@
       function toggleSquad(id) {
         const idx = state.squad.indexOf(id);
         if (idx >= 0) {
-          if (state.squad.length > 1) state.squad.splice(idx, 1);
-        } else if (state.squad.length < 4) {
-          state.squad.push(id);
-        }
-        saveState();
-        renderUI();
-      }
-
-      function renderLogs() {
-        const el = document.getElementById("ui-log");
-        el.innerHTML = state.logs.slice().reverse().map(l => `<div>• ${l}</div>`).join("");
-      }
-
-      function renderUI() {
-        document.getElementById("ui-wave").textContent = `Ola ${state.wave}`;
-        document.getElementById("ui-gold").textContent = `Oro: ${state.gold}`;
-        document.getElementById("ui-gems").textContent = `Gemas: ${state.gems}`;
-        document.getElementById("ui-pity").textContent = `Pity: ${state.pity}/20`;
-        document.getElementById("ui-squad-count").textContent = `Escuadrón: ${state.squad.length}/4`;
-
-        const roster = document.getElementById("ui-roster");
-        const ownedIds = Object.keys(state.heroes);
-        roster.innerHTML = ownedIds.map(id => {
-          const p = heroPower(id);
-          const inSquad = state.squad.includes(id);
-          const canAwaken = p.count >= 2 && p.stars < 5;
-          return `
-            <div class="hero-box ${inSquad ? "in-squad" : ""}" data-id="${id}">
-              <div class="hero-top">
-                <strong>${p.def.name}</strong>
-                <span class="rarity-${p.def.rarity}">${p.def.rarity}</span>
-              </div>
-              <div>★${p.stars} · ATK ${p.atk} · HP ${p.maxHp}</div>
-              <div>Dupes: ${p.count}</div>
-              <div style="display:flex;gap:4px;">
-                <button class="toggle-btn" data-id="${id}">${inSquad ? "Quitar" : "Equipo"}</button>
-                <button class="awaken-btn" data-id="${id}" ${canAwaken ? "" : "disabled"}>Despertar (2)</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        roster.querySelectorAll(".toggle-btn").forEach(b => b.addEventListener("click", () => toggleSquad(b.dataset.id)));
-        roster.querySelectorAll(".awaken-btn").forEach(b => b.addEventListener("click", () => awaken(b.dataset.id)));
-        renderLogs();
-      }
-
-      const canvas = document.getElementById("game");
-      const ctx = canvas.getContext("2d");
-      const effects = [];
-
-      let allies = [];
-      let enemies = [];
-      let attackTimer = 0;
-
-      function spawnWave() {
-        const sq = state.squad.length ? state.squad : ["kuro"];
-        allies = sq.map((id, i) => {
-          const p = heroPower(id);
-          return { id, def: p.def, hp: p.maxHp, maxHp: p.maxHp, atk: p.atk, x: 110 + (i % 2) * 55, y: 80 + i * 42 };
-        });
-        const count = Math.min(4, 1 + Math.floor(state.wave / 2));
-        enemies = Array.from({ length: count }, (_, i) => {
-          const maxHp = Math.round((95 + state.wave * 32) * (i === 0 && state.wave % 5 === 0 ? 2.2 : 1));
-          const atk = Math.round(14 + state.wave * 6.5);
-          return { def: POOL[0], hp: maxHp, maxHp, atk, x: 470 + (i % 2) * 55, y: 80 + i * 42 };
-        });
-      }
-
-      spawnWave();
-      renderUI();
-
-      let lastTime = performance.now();
-      function loop(now) {
-        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
-        lastTime = now;
-
-        try {
-          attackTimer += dt;
-          if (attackTimer >= 0.85) {
-            attackTimer = 0;
-            for (const a of allies) {
-              if (a.hp <= 0) continue;
-              const target = enemies.find(e => e.hp > 0);
-              if (!target) break;
-              target.hp -= a.atk;
-              effects.push({ x: target.x + 24, y: target.y + 10, text: `-${a.atk}`, life: 0.55, color: "#ffd166" });
-            }
-            for (const e of enemies) {
-              if (e.hp <= 0) continue;
-              const target = allies.find(a => a.hp > 0);
-              if (!target) break;
-              target.hp -= e.atk;
-              effects.push({ x: target.x + 24, y: target.y + 10, text: `-${e.atk}`, life: 0.55, color: "#ff6b9d" });
-            }
-
-            if (enemies.every(e => e.hp <= 0)) {
-              const rewardGold = 35 + state.wave * 12;
-              const rewardGems = state.wave % 3 === 0 ? 40 : 15;
-              state.gold += rewardGold;
-              state.gems += rewardGems;
-              state.wave += 1;
-              addLog(`Ola superada: +${rewardGold} oro, +${rewardGems} gemas.`);
-              saveState();
-              renderUI();
-              spawnWave();
-            } else if (allies.every(a => a.hp <= 0)) {
-              addLog("Escuadrón caído. Reintentando ola...");
-              spawnWave();
-            }
-          }
-
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#12182b";
-          ctx.fillRect(0, 225, canvas.width, 55);
-
-          for (const a of allies) {
-            if (a.hp <= 0) continue;
-            ctx.drawImage(getSprite(a.def, false), a.x, a.y, 48, 48);
-            drawHpBar(a.x, a.y - 8, 48, a.hp, a.maxHp, "#2ec4b6");
-          }
-          for (const e of enemies) {
-            if (e.hp <= 0) continue;
-            ctx.drawImage(getSprite(e.def, true), e.x, e.y, 48, 48);
-            drawHpBar(e.x, e.y - 8, 48, e.hp, e.maxHp, "#ef476f");
-          }
-
-          for (let i = effects.length - 1; i >= 0; i--) {
-            const fx = effects[i];
-            fx.life -= dt;
-            fx.y -= 28 * dt;
-            ctx.fillStyle = fx.color;
-            ctx.font = "bold 12px monospace";
-            ctx.fillText(fx.text, fx.x, fx.y);
-            if (fx.life <= 0) effects.splice(i, 1);
-          }
-          if (effects.length > 40) effects.splice(0, effects.length - 40);
-        } catch (err) {
-          document.getElementById("ui-status").textContent = "Recuperando renderizado...";
-        }
-
-        requestAnimationFrame(loop);
-      }
-
-      function drawHpBar(x, y, w, hp, maxHp, color) {
-        ctx.fillStyle = "#090c16";
-        ctx.fillRect(x, y, w, 5);
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y, Math.max(0, (hp / maxHp) * w), 5);
-      }
-
-      document.getElementById("btn-pull-1").addEventListener("click", () => pull(1));
-      document.getElementById("btn-pull-10").addEventListener("click", () => pull(10));
-      document.getElementById("btn-reset").addEventListener("click", () => {
-        try { localStorage.removeItem(SAVE_KEY); } catch {}
-        state = defaultState();
-        saveState();
-        renderUI();
-        spawnWave();
-        addLog("Partida reiniciada.");
-      });
-
-      requestAnimationFrame(loop);
-    })();
-  </script>
-</body>
-</html>
+          if (state.squad.length > 1) 
