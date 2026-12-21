@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anime Pixel Legends</title>
+  <style>
+    :root {
+      --bg: #0c0f1a;
+      --panel: #151b2e;
+      --panel-2: #1e2742;
+      --border: #33416b;
+      --text: #f3f6ff;
+      --muted: #9fb0d8;
+      --accent: #7c5cff;
+      --gold: #ffd166;
+      --ok: #2ec4b6;
+      --danger: #ef476f;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1b2240 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      gap: 10px;
+    }
+    .app {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.4px; font-size: 1rem; }
+    .stats { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.85rem; }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 600;
+    }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--accent); border-color: #9b82ff; }
+    button.gold { background: #3b2f12; border-color: var(--gold); color: var(--gold); }
+    button.danger { background: #3a1522; border-color: var(--danger); color: #ff9ab2; }
+    .stage-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 7;
+      border-radius: 10px;
+      background: #090c16;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: 1.1fr 0.9fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card h3 { margin: 0; font-size: 0.95rem; }
+    .roster {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+    .hero-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+    .hero-box.in-squad { border-color: var(--ok); }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .rarity-SR { color: #7cc6fe; }
+    .rarity-SSR { color: #ffd166; }
+    .rarity-UR { color: #ff6b9d; }
+    .rarity-R { color: #b8c4e0; }
+    .log {
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">ANIME PIXEL LEGENDS</div>
+      <div class="stats">
+        <span class="pill" id="ui-wave">Ola 1</span>
+        <span class="pill" id="ui-gold">Oro: 0</span>
+        <span class="pill" id="ui-gems">Gemas: 0</span>
+        <span class="pill" id="ui-pity">Pity: 0/20</span>
+      </div>
+      <div class="actions">
+        <button class="gold" id="btn-pull-1">Tirar x1 (100)</button>
+        <button class="primary" id="btn-pull-10">Tirar x10 (900)</button>
+        <button class="danger" id="btn-reset">Reset</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="game" width="640" height="280"></canvas>
+      <div class="hud-row">
+        <span id="ui-status">Auto-batalla activa</span>
+        <span id="ui-squad-count">Escuadrón: 0/4</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Roster y Despertar (toca para asignar/quitar del escuadrón de 4)</h3>
+        <div class="roster" id="ui-roster"></div>
+      </div>
+      <div class="card">
+        <h3>Registro de batalla y Luck Royale</h3>
+        <div class="log" id="ui-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SAVE_KEY = "apl_save_v2";
+      const POOL = [
+        { id: "kuro", name: "Kuro Blade", rarity: "R", atk: 24, hp: 140, color: "#60a5fa" },
+        { id: "mika", name: "Mika Archer", rarity: "R", atk: 28, hp: 115, color: "#34d399" },
+        { id: "rei", name: "Rei Flame", rarity: "SR", atk: 42, hp: 165, color: "#fb923c" },
+        { id: "sora", name: "Sora Frost", rarity: "SR", atk: 46, hp: 155, color: "#38bdf8" },
+        { id: "vortex", name: "Vortex Ronin", rarity: "SSR", atk: 74, hp: 230, color: "#facc15" },
+        { id: "eclipse", name: "Eclipse Sovereign", rarity: "UR", atk: 118, hp: 320, color: "#f472b6" }
+      ];
+
+      const spriteCache = new Map();
+      function getSprite(heroDef, isEnemy = false) {
+        const key = `${heroDef.id}_${isEnemy ? "e" : "p"}`;
+        if (spriteCache.has(key)) return spriteCache.get(key);
+        const c = document.createElement("canvas");
+        c.width = 16;
+        c.height = 16;
+        const g = c.getContext("2d");
+        const body = isEnemy ? "#ef476f" : heroDef.color;
+        g.fillStyle = "#111626";
+        g.fillRect(4, 1, 8, 4);
+        g.fillStyle = "#ffe0bd";
+        g.fillRect(5, 4, 6, 4);
+        g.fillStyle = body;
+        g.fillRect(4, 8, 8, 5);
+        g.fillStyle = "#2b3554";
+        g.fillRect(5, 13, 2, 3);
+        g.fillRect(9, 13, 2, 3);
+        spriteCache.set(key, c);
+        return c;
+      }
+
+      function defaultState() {
+        return {
+          wave: 1,
+          gold: 120,
+          gems: 600,
+          pity: 0,
+          squad: ["kuro", "mika"],
+          heroes: {
+            kuro: { count: 1, stars: 1 },
+            mika: { count: 1, stars: 1 }
+          },
+          logs: ["¡Bienvenido a Anime Pixel Legends!"]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            wave: Number.isFinite(parsed.wave) && parsed.wave > 0 ? Math.floor(parsed.wave) : 1,
+            gold: Number.isFinite(parsed.gold) && parsed.gold >= 0 ? Math.floor(parsed.gold) : 120,
+            gems: Number.isFinite(parsed.gems) && parsed.gems >= 0 ? Math.floor(parsed.gems) : 600,
+            pity: Number.isFinite(parsed.pity) ? Math.max(0, Math.min(20, Math.floor(parsed.pity))) : 0,
+            squad: Array.isArray(parsed.squad) ? parsed.squad.slice(0, 4) : ["kuro"],
+            heroes: parsed.heroes && typeof parsed.heroes === "object" ? parsed.heroes : base.heroes,
+            logs: Array.isArray(parsed.logs) ? parsed.logs.slice(-25) : base.logs
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function addLog(msg) {
+        state.logs.push(msg);
+        if (state.logs.length > 25) state.logs.shift();
+        renderLogs();
+      }
+
+      function heroPower(id) {
+        const def = POOL.find(p => p.id === id) || POOL[0];
+        const info = state.heroes[id] || { count: 1, stars: 1 };
+        const mult = 1 + (info.stars - 1) * 0.35;
+        return {
+          def,
+          stars: info.stars,
+          count: info.count,
+          maxHp: Math.round(def.hp * mult),
+          atk: Math.round(def.atk * mult)
+        };
+      }
+
+      function rollOne() {
+        state.pity += 1;
+        let pick = POOL[0];
+        if (state.pity >= 20) {
+          const high = POOL.filter(p => p.rarity === "SSR" || p.rarity === "UR");
+          pick = high[Math.floor(Math.random() * high.length)];
+          state.pity = 0;
+        } else {
+          const r = Math.random();
+          if (r < 0.03) pick = POOL.find(p => p.id === "eclipse");
+          else if (r < 0.12) pick = POOL.find(p => p.id === "vortex");
+          else if (r < 0.35) pick = POOL[Math.random() < 0.5 ? 2 : 3];
+          else pick = POOL[Math.random() < 0.5 ? 0 : 1];
+          if (pick.rarity === "SSR" || pick.rarity === "UR") state.pity = 0;
+        }
+
+        if (!state.heroes[pick.id]) {
+          state.heroes[pick.id] = { count: 1, stars: 1 };
+          if (state.squad.length < 4) state.squad.push(pick.id);
+          addLog(`¡Nuevo héroe ${pick.name} (${pick.rarity})!`);
+        } else {
+          state.heroes[pick.id].count += 1;
+          addLog(`Duplicado de ${pick.name} (${pick.rarity}).`);
+        }
+      }
+
+      function pull(times) {
+        const cost = times === 10 ? 900 : 100;
+        if (state.gems < cost) {
+          addLog("No tienes suficientes gemas.");
+          return;
+        }
+        state.gems -= cost;
+        for (let i = 0; i < times; i++) rollOne();
+        saveState();
+        renderUI();
+      }
+
+      function awaken(id) {
+        const info = state.heroes[id];
+        if (!info || info.count < 2 || info.stars >= 5) return;
+        info.count -= 2;
+        info.stars += 1;
+        addLog(`¡${id.toUpperCase()} despertó a ★${info.stars}!`);
+        saveState();
+        renderUI();
+      }
+
+      function toggleSquad(id) {
+        const idx = state.squad.indexOf(id);
+        if (idx >= 0) {
+          if (state.squad.length > 1) state.squad.splice(idx, 1);
+        } else if (state.squad.length < 4) {
+          state.squad.push(id);
+        }
+        saveState();
+        renderUI();
+      }
+
+      function renderLogs() {
+        const el = document.getElementById("ui-log");
+        el.innerHTML = state.logs.slice().reverse().map(l => `<div>• ${l}</div>`).join("");
+      }
+
+      function renderUI() {
+        document.getElementById("ui-wave").textContent = `Ola ${state.wave}`;
+        document.getElementById("ui-gold").textContent = `Oro: ${state.gold}`;
+        document.getElementById("ui-gems").textContent = `Gemas: ${state.gems}`;
+        document.getElementById("ui-pity").textContent = `Pity: ${state.pity}/20`;
+        document.getElementById("ui-squad-count").textContent = `Escuadrón: ${state.squad.length}/4`;
+
+        const roster = document.getElementById("ui-roster");
+        const ownedIds = Object.keys(state.heroes);
+        roster.innerHTML = ownedIds.map(id => {
+          const p = heroPower(id);
+          const inSquad = state.squad.includes(id);
+          const canAwaken = p.count >= 2 && p.stars < 5;
+          return `
+            <div class="hero-box ${inSquad ? "in-squad" : ""}" data-id="${id}">
+              <div class="hero-top">
+                <strong>${p.def.name}</strong>
+                <span class="rarity-${p.def.rarity}">${p.def.rarity}</span>
+              </div>
+              <div>★${p.stars} · ATK ${p.atk} · HP ${p.maxHp}</div>
+              <div>Dupes: ${p.count}</div>
+              <div style="display:flex;gap:4px;">
+                <button class="toggle-btn" data-id="${id}">${inSquad ? "Quitar" : "Equipo"}</button>
+                <button class="awaken-btn" data-id="${id}" ${canAwaken ? "" : "disabled"}>Despertar (2)</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        roster.querySelectorAll(".toggle-btn").forEach(b => b.addEventListener("click", () => toggleSquad(b.dataset.id)));
+        roster.querySelectorAll(".awaken-btn").forEach(b => b.addEventListener("click", () => awaken(b.dataset.id)));
+        renderLogs();
+      }
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const effects = [];
+
+      let allies = [];
+      let enemies = [];
+      let attackTimer = 0;
+
+      function spawnWave() {
+        const sq = state.squad.length ? state.squad : ["kuro"];
+        allies = sq.map((id, i) => {
+          const p = heroPower(id);
+          return { id, def: p.def, hp: p.maxHp, maxHp: p.maxHp, atk: p.atk, x: 110 + (i % 2) * 55, y: 80 + i * 42 };
+        });
+        const count = Math.min(4, 1 + Math.floor(state.wave / 2));
+        enemies = Array.from({ length: count }, (_, i) => {
+          const maxHp = Math.round((95 + state.wave * 32) * (i === 0 && state.wave % 5 === 0 ? 2.2 : 1));
+          const atk = Math.round(14 + state.wave * 6.5);
+          return { def: POOL[0], hp: maxHp, maxHp, atk, x: 470 + (i % 2) * 55, y: 80 + i * 42 };
+        });
+      }
+
+      spawnWave();
+      renderUI();
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+        lastTime = now;
+
+        try {
+          attackTimer += dt;
+          if (attackTimer >= 0.85) {
+            attackTimer = 0;
+            for (const a of allies) {
+              if (a.hp <= 0) continue;
+              const target = enemies.find(e => e.hp > 0);
+              if (!target) break;
+              target.hp -= a.atk;
+              effects.push({ x: target.x + 24, y: target.y + 10, text: `-${a.atk}`, life: 0.55, color: "#ffd166" });
+            }
+            for (const e of enemies) {
+              if (e.hp <= 0) continue;
+              const target = allies.find(a => a.hp > 0);
+              if (!target) break;
+              target.hp -= e.atk;
+              effects.push({ x: target.x + 24, y: target.y + 10, text: `-${e.atk}`, life: 0.55, color: "#ff6b9d" });
+            }
+
+            if (enemies.every(e => e.hp <= 0)) {
+              const rewardGold = 35 + state.wave * 12;
+              const rewardGems = state.wave % 3 === 0 ? 40 : 15;
+              state.gold += rewardGold;
+              state.gems += rewardGems;
+              state.wave += 1;
+              addLog(`Ola superada: +${rewardGold} oro, +${rewardGems} gemas.`);
+              saveState();
+              renderUI();
+              spawnWave();
+            } else if (allies.every(a => a.hp <= 0)) {
+              addLog("Escuadrón caído. Reintentando ola...");
+              spawnWave();
+            }
+          }
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#12182b";
+          ctx.fillRect(0, 225, canvas.width, 55);
+
+          for (const a of allies) {
+            if (a.hp <= 0) continue;
+            ctx.drawImage(getSprite(a.def, false), a.x, a.y, 48, 48);
+            drawHpBar(a.x, a.y - 8, 48, a.hp, a.maxHp, "#2ec4b6");
+          }
+          for (const e of enemies) {
+            if (e.hp <= 0) continue;
+            ctx.drawImage(getSprite(e.def, true), e.x, e.y, 48, 48);
+            drawHpBar(e.x, e.y - 8, 48, e.hp, e.maxHp, "#ef476f");
+          }
+
+          for (let i = effects.length - 1; i >= 0; i--) {
+            const fx = effects[i];
+            fx.life -= dt;
+            fx.y -= 28 * dt;
+            ctx.fillStyle = fx.color;
+            ctx.font = "bold 12px monospace";
+            ctx.fillText(fx.text, fx.x, fx.y);
+            if (fx.life <= 0) effects.splice(i, 1);
+          }
+          if (effects.length > 40) effects.splice(0, effects.length - 40);
+        } catch (err) {
+          document.getElementById("ui-status").textContent = "Recuperando renderizado...";
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      function drawHpBar(x, y, w, hp, maxHp, color) {
+        ctx.fillStyle = "#090c16";
+        ctx.fillRect(x, y, w, 5);
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, Math.max(0, (hp / maxHp) * w), 5);
+      }
+
+      document.getElementById("btn-pull-1").addEventListener("click", () => pull(1));
+      document.getElementById("btn-pull-10").addEventListener("click", () => pull(10));
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        try { localStorage.removeItem(SAVE_KEY); } catch {}
+        state = defaultState();
+        saveState();
+        renderUI();
+        spawnWave();
+        addLog("Partida reiniciada.");
+      });
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
